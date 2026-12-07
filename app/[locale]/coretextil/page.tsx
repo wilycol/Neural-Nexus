@@ -25,10 +25,20 @@ import {
   Layers,
   Zap,
   PlayCircle,
+  Share2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { toast } from "sonner";
+import { copyToClipboard, shareToSocial } from "@/lib/utils";
+import { CoreTextilVideoCarousel } from "@/components/coretextil-video-carousel";
 
 const CORETEXTIL_APP_URL = "https://coretextil.vercel.app";
 const CORETEXTIL_VIDEO_URL = "https://coretextil.vercel.app/media/CoreTextil__Conectando_LATAM.mp4";
@@ -210,6 +220,41 @@ export default function CoreTextilPitchPage() {
   const prevSlide = () => setSlideIdx((prev) => (prev - 1 + PITCH_SLIDES.length) % PITCH_SLIDES.length);
   const nextSlide = () => setSlideIdx((prev) => (prev + 1) % PITCH_SLIDES.length);
 
+  const handleSharePitch = async (platform: "native" | "copy" | "whatsapp" | "facebook" | "x" | "telegram") => {
+    const shareUrl = `${window.location.origin}/es/coretextil`;
+    const shareText =
+      "🧵 CoreTextil IA — Producción Textil con IA en tiempo real (ADN de prenda con foto, atados QR, simulador de rentabilidad CFI y nómina a 1 clic). Marcas: 60 días gratis · Talleres satélite: Gratis para siempre.";
+
+    if (platform === "native") {
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        try {
+          await navigator.share({
+            title: "CoreTextil SaaS — Pitch Oficial Neural Nexus",
+            text: shareText,
+            url: shareUrl,
+          });
+          return;
+        } catch (err) {
+          if (err instanceof Error && err.name === "AbortError") return;
+        }
+      }
+      const copied = await copyToClipboard(shareUrl);
+      if (copied) toast.success("Enlace del Pitch CoreTextil copiado");
+      else toast.error("No se pudo copiar el enlace");
+      return;
+    }
+
+    if (platform === "copy") {
+      const copied = await copyToClipboard(shareUrl);
+      if (copied) toast.success("Enlace del Pitch CoreTextil copiado al portapapeles");
+      else toast.error("No se pudo copiar el enlace");
+      return;
+    }
+
+    const targetUrl = shareToSocial(platform, shareUrl, shareText);
+    window.open(targetUrl, "_blank", "noopener,noreferrer");
+  };
+
   return (
     <div className="min-h-screen bg-background relative overflow-x-hidden">
       {/* Background Glows */}
@@ -229,7 +274,40 @@ export default function CoreTextilPitchPage() {
             CoreTextil SaaS • Producto Estrella Neural Nexus
           </Badge>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full border-cyan-400/35 text-cyan-300 hover:bg-cyan-500/10 font-orbitron text-xs gap-1.5"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  Compartir
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuItem onClick={() => handleSharePitch("native")}>
+                  Compartir (Apps del dispositivo)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSharePitch("copy")}>
+                  Copiar enlace del Pitch
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSharePitch("whatsapp")}>
+                  WhatsApp
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSharePitch("facebook")}>
+                  Facebook
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSharePitch("x")}>
+                  Compartir en X
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSharePitch("telegram")}>
+                  Telegram
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Button
               asChild
               variant="outline"
@@ -309,6 +387,39 @@ export default function CoreTextilPitchPage() {
                 Agendar Demo por WhatsApp
               </a>
             </Button>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="rounded-full border-cyan-400/35 text-cyan-300 hover:bg-cyan-500/10 px-7 gap-2"
+                >
+                  <Share2 className="h-5 w-5" />
+                  Compartir Pitch
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="center" className="w-56">
+                <DropdownMenuItem onClick={() => handleSharePitch("native")}>
+                  Compartir (Apps del dispositivo)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSharePitch("copy")}>
+                  Copiar enlace del Pitch
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSharePitch("whatsapp")}>
+                  WhatsApp
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSharePitch("facebook")}>
+                  Facebook
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSharePitch("x")}>
+                  Compartir en X
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleSharePitch("telegram")}>
+                  Telegram
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </section>
 
@@ -399,6 +510,9 @@ export default function CoreTextilPitchPage() {
             </Card>
           </div>
         </section>
+
+        {/* 22 Live App Videos Horizontal Carousel (Cloudflare R2) */}
+        <CoreTextilVideoCarousel />
 
         {/* Dual Audience Switch: Marcas vs Talleres Satélite */}
         <section className="mb-24">
