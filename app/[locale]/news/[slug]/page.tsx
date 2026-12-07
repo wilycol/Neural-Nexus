@@ -7,9 +7,15 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ExternalLink, ArrowLeft, Tag, CalendarDays, Heart, Bookmark, Share2 } from "lucide-react";
 import { NewsItem } from "@/types";
-import { formatDate, extractDomain } from "@/lib/utils";
+import { formatDate, extractDomain, copyToClipboard, shareToSocial } from "@/lib/utils";
 import { toast } from "sonner";
 import { Comments } from "@/components/comments";
 import { AdBanner } from "@/components/ad-banner";
@@ -84,18 +90,48 @@ export default function NewsDetailPage() {
     }
   };
 
-  const handleShare = async (platform: string) => {
+  const handleShare = async (platform: "native" | "copy" | "whatsapp" | "facebook" | "x" | "telegram") => {
     if (!news) return;
-    try {
-      const res = await fetch(`/api/news/${news.id}/share`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ platform }),
-      });
-      if (res.status === 401) {
-        toast.error("Inicia sesión para registrar tus compartidos");
+    const shareUrl = `${window.location.origin}/news/${news.slug || slug}`;
+    const shareText = `🔥 ${news.title}\n\nVía Neural Nexus - Portal de noticias IA`;
+
+    if (platform === "native") {
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        try {
+          await navigator.share({
+            title: news.title,
+            text: shareText,
+            url: shareUrl,
+          });
+        } catch (err) {
+          const isAbort = err instanceof Error && err.name === "AbortError";
+          if (!isAbort) {
+            const copied = await copyToClipboard(shareUrl);
+            if (copied) toast.success("Enlace copiado al portapapeles");
+            else toast.error("No se pudo compartir en este navegador");
+          }
+          return;
+        }
+      } else {
+        const copied = await copyToClipboard(shareUrl);
+        if (copied) toast.success("Enlace copiado al portapapeles");
+        else toast.error("No se pudo copiar el enlace");
       }
-    } catch {}
+    } else if (platform === "copy") {
+      const copied = await copyToClipboard(shareUrl);
+      if (copied) toast.success("Enlace copiado al portapapeles");
+      else toast.error("No se pudo copiar el enlace");
+    } else {
+      const targetUrl = shareToSocial(platform, shareUrl, shareText);
+      window.open(targetUrl, "_blank", "noopener,noreferrer");
+    }
+
+    // Telemetría no bloqueante (nunca interrumpe al visitante si no inició sesión)
+    fetch(`/api/news/${news.id}/share`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ platform }),
+    }).catch(() => {});
   };
 
   return (
@@ -216,15 +252,38 @@ export default function NewsDetailPage() {
               <Bookmark className={`h-5 w-5 ${isFavorited ? "fill-current" : ""}`} />
               Favorito
             </Button>
-            <Button 
-              variant="outline" 
-              size="lg" 
-              onClick={() => handleShare("x")}
-              className="gap-2 rounded-full border-muted-foreground/20 hover:border-neon-blue transition-all"
-            >
-              <Share2 className="h-5 w-5" />
-              Compartir
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="gap-2 rounded-full border-muted-foreground/20 hover:border-neon-blue transition-all"
+                >
+                  <Share2 className="h-5 w-5" />
+                  Compartir
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-52">
+                <DropdownMenuItem onClick={() => handleShare("native")}>
+                  Compartir (Apps del dispositivo)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleShare("copy")}>
+                  Copiar enlace
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleShare("whatsapp")}>
+                  WhatsApp
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleShare("facebook")}>
+                  Facebook
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleShare("x")}>
+                  Compartir en X
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleShare("telegram")}>
+                  Telegram
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           {news?.id ? (

@@ -116,11 +116,28 @@ export function getInitials(nickname: string): string {
   return nickname.substring(0, 2).toUpperCase();
 }
 
-// Copiar al portapapeles
+// Copiar al portapapeles (con fallback seguro para WebViews móviles)
 export async function copyToClipboard(text: string): Promise<boolean> {
   try {
-    await navigator.clipboard.writeText(text);
-    return true;
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback abajo para WebViews donde clipboard API requiere permisos extra
+  }
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
   } catch (err) {
     console.error('Error al copiar:', err);
     return false;
