@@ -101,8 +101,9 @@ const PIVOTES_ESTRATEGICOS = [
 
 export default function AdminHunterPage() {
     const [activeMode, setActiveMode] = useState<'radar' | 'seductor' | 'centinela'>('radar');
-    const [backendUrl, setBackendUrl] = useState("https://claudine-tristful-moly.ngrok-free.dev");
-    // 💋 Serie X Elite - Sincronización Dinámica Activa (v1.2)
+    const PERMANENT_GATEWAY_URL = "https://beatriz-whatsapp-gateway.wilycol1492.workers.dev";
+    const [backendUrl, setBackendUrl] = useState(PERMANENT_GATEWAY_URL);
+    // 💋 Serie X Elite - Sincronización Dinámica Permanente vía Cloudflare Gateway (v2.0)
     const [selectedNiche, setSelectedNiche] = useState(NICHES[0]);
     const [showConfig, setShowConfig] = useState(false);
     const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -254,7 +255,15 @@ export default function AdminHunterPage() {
 
     useEffect(() => {
         const savedUrl = localStorage.getItem("beatriz_bridge_url");
-        if (savedUrl) setBackendUrl(savedUrl);
+        if (savedUrl) {
+            // Auto-migrar URLs efímeras/caídas de ngrok o trycloudflare al Gateway permanente
+            if (savedUrl.includes("ngrok-free.dev") || savedUrl.includes("trycloudflare.com")) {
+                localStorage.setItem("beatriz_bridge_url", PERMANENT_GATEWAY_URL);
+                setBackendUrl(PERMANENT_GATEWAY_URL);
+            } else {
+                setBackendUrl(savedUrl);
+            }
+        }
     }, []);
 
     // 📡 Polling de Telemetría
@@ -502,8 +511,10 @@ export default function AdminHunterPage() {
                         <p className="text-[10px] text-white/50 uppercase tracking-widest font-mono">
                             Nivel de Acceso: SuperAdmin - Serie X Elite
                         </p>
-                        {backendUrl.includes("ngrok") && (
-                            <Badge className="h-3 text-[7px] bg-neon-purple/20 text-neon-purple border-neon-purple/30 px-1">SYNC ACTIVE</Badge>
+                        {(backendUrl.includes("workers.dev") || backendUrl.includes("ngrok")) && (
+                            <Badge className="h-3 text-[7px] bg-neon-purple/20 text-neon-purple border-neon-purple/30 px-1">
+                                {backendUrl.includes("workers.dev") ? "GATEWAY ACTIVE" : "SYNC ACTIVE"}
+                            </Badge>
                         )}
                     </div>
                 </div>
@@ -574,7 +585,7 @@ export default function AdminHunterPage() {
                         className="overflow-hidden"
                     >
                         <Card className="bg-white/5 border-white/10 p-4 mb-6">
-                            <label className="text-[10px] uppercase font-mono text-white/50 block mb-2">Backend IP/URL (Ej: http://192.168.1.5:3002)</label>
+                            <label className="text-[10px] uppercase font-mono text-white/50 block mb-2">Backend Gateway URL (Permanente: https://beatriz-whatsapp-gateway.wilycol1492.workers.dev)</label>
                             <div className="flex gap-2">
                                 <input 
                                     type="text" 

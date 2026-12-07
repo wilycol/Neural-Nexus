@@ -4,8 +4,8 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { endpoint, ...data } = body;
 
-    // La URL de tu Bridge de Beatriz
-    const BRIDGE_URL = "https://claudine-tristful-moly.ngrok-free.dev";
+    // La URL permanente del Cloudflare Gateway de Beatriz (auto-reparable con Watchdog PM2)
+    const BRIDGE_URL = "https://beatriz-whatsapp-gateway.wilycol1492.workers.dev";
 
     console.log(`🛰️ [BRIDGE-PROXY] Reenviando a: ${BRIDGE_URL}${endpoint}`);
 
