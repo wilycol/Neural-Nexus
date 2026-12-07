@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Megaphone, Zap, Heart, ShieldCheck, ArrowRight, Network } from "lucide-react";
+import { Sparkles, Megaphone, Zap, Heart, ShieldCheck, ArrowRight, Network, Scissors } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -43,6 +43,17 @@ const SLIDES: SlideContent[] = [
     buttonLink: "/#pricing",
     color: "neon-purple",
     bgImage: "/assets/billboard_saas_bg.png"
+  },
+  {
+    id: "coretextil",
+    badge: "Industria Textil IA",
+    title: "CoreTextil SaaS",
+    description: "Conecta tu mesa de corte con talleres satélites y operarios en vivo con ADN IA y QR. Piloto 60 días gratis.",
+    icon: Scissors,
+    buttonText: "Ver Pitch CoreTextil",
+    buttonLink: "/coretextil",
+    color: "emerald-500",
+    bgImage: "/assets/billboard_hive_bg.png"
   },
   {
     id: "donations",

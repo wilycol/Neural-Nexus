@@ -19,6 +19,7 @@ import {
   Trash2,
   Trophy,
   Briefcase,
+  Scissors,
 } from "lucide-react";
 
 export const primaryMenuItems = [
@@ -40,6 +41,7 @@ export const destacadosItems = [
   { href: "/kitsune-ads", label: "Kitsune AI ADS", icon: Video, color: "text-amber-400" },
   { href: "/pitch", label: "Pitch Técnico", icon: Presentation, color: "text-neon-purple" },
   { href: "/neural-sites", label: "Neural Sites SaaS", icon: Zap, color: "text-neon-blue" },
+  { href: "/coretextil", label: "CoreTextil SaaS", icon: Scissors, color: "text-emerald-400" },
 ];
 
 export const userMenuItems = [

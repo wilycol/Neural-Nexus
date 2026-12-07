@@ -4,7 +4,7 @@ const withNextIntl = require('next-intl/plugin')('./i18n.ts');
 /** @type {import('next').NextConfig} */
 const baseConfig = {
   images: {
-    domains: ["localhost", "images.unsplash.com", "picsum.photos", "wsyotripkntaebxzzlkc.supabase.co"],
+    domains: ["localhost", "images.unsplash.com", "picsum.photos", "wsyotripkntaebxzzlkc.supabase.co", "coretextil.vercel.app"],
     unoptimized: true,
   },
   async headers() {
