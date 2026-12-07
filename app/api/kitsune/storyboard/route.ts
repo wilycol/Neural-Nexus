@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
 
     const candidateModels = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b", "qwen/qwen3.6-27b", "groq/compound"];
 
-    let lastError: any = null;
+    let lastError: string | null = null;
 
     for (const modelName of candidateModels) {
       try {
@@ -89,8 +89,8 @@ export async function POST(req: NextRequest) {
           const parsed = JSON.parse(content);
           return NextResponse.json({ success: true, adPackage: parsed });
         }
-      } catch (err: any) {
-        lastError = err.message;
+      } catch (err: unknown) {
+        lastError = err instanceof Error ? err.message : String(err);
       }
     }
 
@@ -98,9 +98,9 @@ export async function POST(req: NextRequest) {
       { success: false, error: "Failed to generate Kitsune Ad storyboard", details: lastError },
       { status: 500 }
     );
-  } catch (err: any) {
+  } catch (err: unknown) {
     return NextResponse.json(
-      { success: false, error: err.message || "Internal server error" },
+      { success: false, error: err instanceof Error ? err.message : "Internal server error" },
       { status: 500 }
     );
   }
