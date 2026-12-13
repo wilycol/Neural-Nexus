@@ -115,14 +115,24 @@ export async function GET(request: NextRequest) {
 
     for (const item of allNewsItems) {
       try {
-        // Verificar duplicados
-        const { data: existing } = await supabase
+        // Verificar duplicados (inmune a comas en el título: valida primero por source_url exacto)
+        const { data: existingByUrl } = await supabase
           .from('news')
           .select('id')
-          .or(`title.ilike.%${item.title.substring(0, 50)}%,source_url.eq.${item.link}`)
+          .eq('source_url', item.link)
           .limit(1);
 
-        if (existing && existing.length > 0) continue;
+        if (existingByUrl && existingByUrl.length > 0) continue;
+
+        const safeTitlePrefix = item.title.replace(/[,%()]/g, ' ').trim().substring(0, 50);
+        if (safeTitlePrefix.length >= 10) {
+          const { data: existingByTitle } = await supabase
+            .from('news')
+            .select('id')
+            .ilike('title', `%${safeTitlePrefix}%`)
+            .limit(1);
+          if (existingByTitle && existingByTitle.length > 0) continue;
+        }
 
         results.news_processed++;
 
@@ -138,7 +148,7 @@ export async function GET(request: NextRequest) {
             .insert({
               title: processed.title,
               summary: processed.summary,
-              content: item.content,
+              content: processed.content_es || processed.summary || item.content,
               image_url: imageUrl,
               source_name: item.source,
               source_url: item.link,

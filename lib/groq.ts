@@ -13,6 +13,7 @@ const groq = new Groq({
 export interface ProcessedNewsResult {
   title: string;
   summary: string;
+  content_es?: string;
   category: 
     | 'Inteligencia Artificial' 
     | 'Software' 
@@ -73,31 +74,38 @@ export async function processNewsWithAI(
       'Datos Curiosos Tech', 'Rankings'
     ];
 
-    const prompt = `Analiza esta noticia tecnológica y clasifícala obligatoriamente en una de nuestras 12 Categorías Maestras.
+    const prompt = `Analiza esta noticia tecnológica, TRADÚCELA OBLIGATORIAMENTE AL ESPAÑOL (español neutro periodístico, incluso si el original está en inglés) y clasifícala en una de nuestras 12 Categorías Maestras.
 
 TÍTULO ORIGINAL: ${title}
-CONTENIDO: ${content.substring(0, 2000)}
+CONTENIDO ORIGINAL: ${content.substring(0, 2500)}
 FUENTE: ${sourceName}
 
 CATEGORÍAS DISPONIBLES:
 ${categories.join(', ')}
 
+REGLAS OBLIGATORIAS DE IDIOMA:
+- "title", "summary", "content_es" y "tags" DEBEN estar redactados 100% en ESPAÑOL.
+- Nunca dejes el título ni el cuerpo en inglés.
+- "content_es" debe ser un artículo periodístico claro en español (2 a 3 párrafos completos, sin HTML roto, explicando qué ocurrió y por qué importa).
+
 Responde SOLO con un objeto JSON válido con esta estructura:
 {
-  "title": "título mejorado, profesional y atractivo (máx 100 chars)",
-  "summary": "resumen ejecutivo de 2-3 líneas, máximo 200 caracteres",
+  "title": "título traducido al español, profesional y atractivo (máx 100 chars)",
+  "summary": "resumen ejecutivo en español de 2-3 líneas, máximo 220 caracteres",
+  "content_es": "desarrollo completo de la noticia en español (2-3 párrafos bien redactados)",
   "category": "UNA de las categorías mencionadas arriba",
-  "tags": ["array", "de", "3-5", "tags", "técnicos relevantas"],
+  "tags": ["array", "de", "3-5", "tags", "en", "español"],
   "relevance_score": número entre 0 y 1,
   "should_publish": true/false (true si es noticia veraz e innovadora),
-  "reason": "breve explicación técnica de la clasificación"
+  "reason": "breve explicación técnica de la clasificación en español"
 }`;
 
     const completion = await groq.chat.completions.create({
       messages: [
         {
           role: 'system',
-          content: 'Eres un asistente especializado en analizar noticias de IA. Responde solo con JSON válido.',
+          content:
+            'Eres un editor jefe de tecnología para un portal en ESPAÑOL (Neural Nexus). Traduces y adaptas siempre todas las noticias al español neutro y respondes únicamente con JSON válido.',
         },
         {
           role: 'user',
@@ -106,7 +114,8 @@ Responde SOLO con un objeto JSON válido con esta estructura:
       ],
       model: 'llama-3.1-8b-instant',
       temperature: 0.3,
-      max_tokens: 800,
+      max_tokens: 1400,
+      response_format: { type: 'json_object' },
     });
 
     const response = completion.choices[0]?.message?.content || '';
@@ -118,6 +127,7 @@ Responde SOLO con un objeto JSON válido con esta estructura:
       return {
         title: result.title || title,
         summary: result.summary || content.substring(0, 200),
+        content_es: typeof result.content_es === 'string' && result.content_es.trim().length > 40 ? result.content_es.trim() : undefined,
         category: result.category || 'Inteligencia Artificial',
         tags: result.tags || [],
         relevance_score: result.relevance_score || 0.5,
