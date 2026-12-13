@@ -112,7 +112,7 @@ Responde SOLO con un objeto JSON válido con esta estructura:
           content: prompt,
         },
       ],
-      model: 'llama-3.1-8b-instant',
+      model: 'openai/gpt-oss-20b',
       temperature: 0.3,
       max_tokens: 1400,
       response_format: { type: 'json_object' },
@@ -189,7 +189,7 @@ Responde SOLO con un objeto JSON válido:
           content: prompt,
         },
       ],
-      model: 'llama-3.1-8b-instant',
+      model: 'openai/gpt-oss-20b',
       temperature: 0.7,
       max_tokens: 4000,
     });
@@ -248,7 +248,7 @@ Responde SOLO con un objeto JSON:
           content: prompt,
         },
       ],
-      model: 'llama-3.1-8b-instant',
+      model: 'openai/gpt-oss-20b',
       temperature: 0.1,
       max_tokens: 300,
     });
@@ -327,7 +327,7 @@ Responde SOLO con un objeto JSON válido:
           content: prompt,
         },
       ],
-      model: 'llama-3.1-8b-instant',
+      model: 'openai/gpt-oss-20b',
       temperature: 0.8,
       max_tokens: 500,
     });
