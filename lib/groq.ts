@@ -114,8 +114,7 @@ Responde SOLO con un objeto JSON válido con esta estructura:
       ],
       model: 'openai/gpt-oss-20b',
       temperature: 0.3,
-      max_tokens: 1400,
-      response_format: { type: 'json_object' },
+      max_tokens: 1800,
     });
 
     const response = completion.choices[0]?.message?.content || '';
